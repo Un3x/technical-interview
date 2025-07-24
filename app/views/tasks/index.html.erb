@@ -1,0 +1,137 @@
+<div class="max-w-4xl mx-auto p-6">
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">Task Manager</h1>
+
+  <% if notice.present? %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <% if alert.present? %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      <%= alert %>
+    </div>
+  <% end %>
+
+  <div class="bg-white shadow rounded-lg p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4">Add New Task</h2>
+    <%= form_with model: @task, local: true, class: "space-y-4" do |form| %>
+      <% if @task.errors.any? %>
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          <ul>
+            <% @task.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="flex gap-4">
+        <%= form.text_field :title, 
+            placeholder: "Enter task title...", 
+            class: "flex-1 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        
+        <%= form.select :priority, 
+            options_for_select(Task.priorities.map {|key, value| [key.humanize, key]}),
+            { prompt: "Select priority" },
+            class: "px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+        
+        <%= form.submit "Add Task", 
+            class: "px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-xl font-semibold mb-4">Tasks</h2>
+    
+    <% if @tasks.any? %>
+      <div class="space-y-3">
+        <% @tasks.each do |task| %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <div class="flex items-center gap-4">
+              <span class="<%= status_color_class(task.status) %> px-3 py-1 rounded-full text-sm font-medium">
+                <%= task.status.humanize %>
+              </span>
+              
+              <span class="<%= priority_color_class(task.priority) %> px-2 py-1 rounded text-xs font-medium">
+                <%= task.priority.upcase %>
+              </span>
+              
+              <h3 class="text-lg <%= 'line-through text-gray-500' if task.completed? %>">
+                <%= task.title %>
+              </h3>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <% unless task.completed? %>
+                <%= form_with model: task, method: :patch, local: true, class: "inline" do |form| %>
+                  <%= form.hidden_field :status, value: next_status(task.status) %>
+                  <%= form.submit next_status_label(task.status), 
+                      class: "px-3 py-1 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 cursor-pointer text-sm" %>
+                <% end %>
+              <% end %>
+              
+              <%= button_to "Delete", task_path(task), 
+                  method: :delete, 
+                  data: { confirm: "Are you sure?" },
+                  class: "px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 cursor-pointer text-sm" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-500 text-center py-8">No tasks yet. Create your first task above!</p>
+    <% end %>
+  </div>
+</div>
+
+<%
+  def status_color_class(status)
+    case status
+    when "pending"
+      "bg-yellow-100 text-yellow-800"
+    when "in_progress"
+      "bg-blue-100 text-blue-800"
+    when "completed"
+      "bg-green-100 text-green-800"
+    else
+      "bg-gray-100 text-gray-800"
+    end
+  end
+
+  def priority_color_class(priority)
+    case priority
+    when "high"
+      "bg-red-100 text-red-800"
+    when "medium"
+      "bg-orange-100 text-orange-800"
+    when "low"
+      "bg-gray-100 text-gray-800"
+    else
+      "bg-gray-100 text-gray-800"
+    end
+  end
+
+  def next_status(current_status)
+    case current_status
+    when "pending"
+      "in_progress"
+    when "in_progress"
+      "completed"
+    else
+      current_status
+    end
+  end
+
+  def next_status_label(current_status)
+    case current_status
+    when "pending"
+      "Start"
+    when "in_progress"
+      "Complete"
+    else
+      current_status.humanize
+    end
+  end
+%>
