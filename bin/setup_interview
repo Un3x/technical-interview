@@ -1,0 +1,36 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+# Path to your application root.
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args)
+  system(*args, exception: true)
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "\n== Setting up interview environment =="
+  
+  puts "\n== Installing dependencies =="
+  system! "gem install bundler --conservative"
+  system("bundle check") || system!("bundle install")
+
+  puts "\n== Preparing database =="
+  system! "bin/rails db:prepare"
+  
+  puts "\n== Loading sample data =="
+  system! "bin/rails db:seed"
+  
+  puts "\n== Running tests to verify setup =="
+  system "bin/rails test test/models/task_test.rb"
+  
+  puts "\n== Interview setup complete! =="
+  puts "\nAvailable exercises:"
+  puts "1. Add description field to tasks"
+  puts "2. Refactor the reports controller (/reports)"
+  puts "3. Fix failing tests in tasks_controller_test.rb"
+  
+  puts "\nTo start the server: bin/dev"
+  puts "To run tests: bin/rails test"
+  puts "\nGood luck!"
+end

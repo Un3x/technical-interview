@@ -11,6 +11,9 @@ Rails.application.routes.draw do
 
   resources :tasks, only: [ :index, :create, :update, :destroy ]
 
+  # Interview exercise routes
+  get "reports", to: "reports#index"
+
   # Defines the root path route ("/")
   root "tasks#index"
 end

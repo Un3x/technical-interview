@@ -1,0 +1,42 @@
+<div class="max-w-6xl mx-auto p-6">
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">Task Reports</h1>
+  
+  <div class="bg-white shadow rounded-lg p-6">
+    <table class="min-w-full">
+      <thead>
+        <tr class="border-b">
+          <th class="text-left py-2">Task</th>
+          <th class="text-left py-2">Status</th>
+          <th class="text-left py-2">Priority</th>
+          <th class="text-left py-2">Days Old</th>
+          <th class="text-left py-2">Same Priority Tasks</th>
+          <th class="text-left py-2">Overdue?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @report_data.each do |task_data| %>
+          <tr class="border-b">
+            <td class="py-2"><%= task_data[:title] %></td>
+            <td class="py-2"><%= task_data[:status] %></td>
+            <td class="py-2"><%= task_data[:priority] %></td>
+            <td class="py-2"><%= task_data[:days_old] %></td>
+            <td class="py-2"><%= task_data[:same_priority_count] %></td>
+            <td class="py-2">
+              <% if task_data[:is_overdue] %>
+                <span class="text-red-600">Yes</span>
+              <% else %>
+                <span class="text-green-600">No</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    
+    <div class="mt-6 text-sm text-gray-600">
+      <p>Total Pending: <%= @report_data.first[:total_pending] rescue 0 %></p>
+      <p>Total In Progress: <%= @report_data.first[:total_in_progress] rescue 0 %></p>
+      <p>Total Completed: <%= @report_data.first[:total_completed] rescue 0 %></p>
+    </div>
+  </div>
+</div>

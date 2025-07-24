@@ -1,7 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  title: MyString
+  title: "First Task"
+  status: pending
+  priority: medium
 
 two:
-  title: MyString
+  title: "Second Task"
+  status: in_progress
+  priority: high
